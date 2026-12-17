@@ -1,0 +1,27 @@
+{
+  "name": "Ottawa",
+  "agency": "OC Transpo",
+  "accent": "#b62839",
+  "bbox": [-76.4, 44.95, -75.2, 45.65],
+  "center": [-75.6972, 45.4215],
+  "gtfs": "https://oct-gtfs-emasagcnfmcgeham.z01.azurefd.net/public-access/GTFSExport.zip",
+  "home": "https://www.octranspo.com/",
+  "initialRoute": "9",
+  "credit": {
+    "en": "Contains information licensed under the Open Government Licence – City of Ottawa.",
+    "fr": "Contient de l’information visée par la Licence du gouvernement ouvert – Ville d’Ottawa."
+  },
+  "tags": {
+    "networks": ["OC Transpo"],
+    "operators": ["OC Transpo"],
+    "wikidata": ["Q3347525"],
+    "stopRefs": ["ref", "ref:OCTranspo"],
+    "digits": 4,
+    "bayKeys": ["local_ref", "platform_code"],
+    "bayFromName": true,
+    "routePrefix": "Bus "
+  },
+  "timeZone": "America/Toronto",
+  "map": "capital",
+  "osm": "https://download.bbbike.org/osm/bbbike/Ottawa/Ottawa.osm.pbf"
+}

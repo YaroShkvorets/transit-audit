@@ -1,0 +1,67 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Install osmium
+        run: |
+          curl -fsSL --retry 3 https://micro.mamba.pm/api/micromamba/linux-64/2.3.3 | tar -xj -C "$RUNNER_TEMP" bin/micromamba
+          "$RUNNER_TEMP/bin/micromamba" create -y -q -r "$RUNNER_TEMP/mamba" -p "$RUNNER_TEMP/tools" -c conda-forge osmium-tool=1.19
+          echo "$RUNNER_TEMP/tools/bin" >> "$GITHUB_PATH"
+      - run: npm run data -- --refresh
+      - id: month
+        run: echo "value=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: basemap
+        with:
+          path: |
+            web/public/tiles
+            web/public/basemap-assets
+          key: maps-${{ steps.month.outputs.value }}-${{ hashFiles('cities/*/city.json', 'cities/cities.mjs', 'pipeline/basemap.sh') }}
+      - if: steps.basemap.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 https://github.com/protomaps/go-pmtiles/releases/download/v1.31.2/go-pmtiles_1.31.2_Linux_x86_64.tar.gz | sudo tar -xz -C /usr/local/bin pmtiles
+          npm run basemap
+      - uses: actions/configure-pages@v6
+        id: pages
+      - run: npm run build -- --base "${{ steps.pages.outputs.base_path }}/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

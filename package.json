@@ -1,0 +1,24 @@
+{
+  "name": "transit-audit",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "web",
+    "pipeline"
+  ],
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "data": "node pipeline/build.mjs",
+    "basemap": "bash pipeline/basemap.sh",
+    "dev": "npm run dev -w web --",
+    "build": "npm run build -w web --",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "typecheck": "npm run typecheck -w web",
+    "test": "npm test --workspaces"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.6"
+  },
+  "type": "module"
+}

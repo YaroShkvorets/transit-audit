@@ -1,0 +1,6 @@
+#!/bin/sh
+# Before every commit, the checks CI and the deploy run. `npm install` turns this on.
+set -e
+npm run -s lint
+npm run -s typecheck
+npm test --silent > /dev/null || { echo 'Tests failed: run npm test to see which.' >&2; exit 1; }

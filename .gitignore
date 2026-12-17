@@ -1,0 +1,8 @@
+node_modules/
+.cache/
+web/dist/
+web/public/data/
+web/public/tiles/
+web/public/basemap-assets/
+*.local
+.DS_Store
